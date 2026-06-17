@@ -54,6 +54,14 @@ bash scripts/humanize-docs.sh docs/
 
 `humanize-docs.sh` runs the audit, points to the checklist, and prints the editing loop to follow in an agent or manual review session.
 
+## Install via GitHub CLI
+
+```bash
+gh skill install f4ah6o/docs-humanizer docs-humanizer
+```
+
+The skill is published under `skills/docs-humanizer/SKILL.md`, which matches the `skills/*/SKILL.md` discovery pattern.
+
 ## Install for Codex
 
 Copy this repository into a Codex skills directory, for example:
@@ -85,6 +93,9 @@ If your team keeps project-local Claude instructions, copy or reference the work
 ├── CLAUDE.md
 ├── README.md
 ├── SKILL.md
+├── skills/
+│   └── docs-humanizer/
+│       └── SKILL.md
 ├── references/
 │   └── anti-ai-checklist-ja.md
 └── scripts/
