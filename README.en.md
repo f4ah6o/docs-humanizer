@@ -1,116 +1,75 @@
-# docs-humanizer
+# Docs Humanizer
 
-`docs-humanizer` is a standalone agent skill for humanizing technical documents. It was extracted from `f4ah6o/moonrepo/.agents/skills/docs-humanizer`, but the core workflow no longer assumes a particular repository layout, Git worktree, or project manager.
+## When To Use
 
-The skill focuses on Japanese technical documentation. Its audit script catches common generic-AI writing signals such as em dashes, chatbot residue, mechanical bold labels, inflated significance claims, repeated transition words, vague sourcing, and templated openings or closings.
+Use this skill when you want documents to read like deliberate human-written technical documentation instead of generic LLM output.
 
-## Core idea
+Typical targets:
 
-Humanization is an editorial pass, not a repository operation.
+- `README.md`, `README.mbt.md`
+- `AGENTS.md`, `CLAUDE.md`
+- `docs/**/*.md`
+- `issues/**/*.md`
+- specs, articles, release notes, design notes, and other prose-heavy files
+- any `.md`, `.mdx`, `.txt`, `.rst`, or `.adoc` file
 
-Use the script output as triage, then rewrite only when the text becomes more concrete, accountable, or useful. Do not rewrite intentional examples or necessary terminology just to make the audit quiet.
+## Preconditions
 
-## What it can scan
+- Run from this standalone `docs-humanizer` directory, or from an installed skill copy.
+- Pass any document file or directory. The target does not need to be a Git repository or worktree.
+- Commands available: `bash`, `find`, `grep`, `awk`, `wc`, and `tr`.
 
-- A single document file
-- A directory of documents
-- Any normal project directory, whether or not it is a Git repository
+## Primary Commands
 
-Supported document extensions are `*.md`, `*.mdx`, `*.txt`, `*.rst`, and `*.adoc`. Common generated or dependency directories such as `.git/`, `node_modules/`, `dist/`, `coverage/`, `target/`, `_build/`, and `vendor/` are skipped.
-
-## Requirements
-
-- `bash`
-- `find`
-- `grep`, `awk`, `wc`, `tr` from a standard POSIX-like userland
-
-`git`, `rg`, and `jq` are not required.
-
-## Quick start
-
-Audit the current directory:
+Mechanical audit:
 
 ```bash
-bash scripts/audit-docs.sh
+bash scripts/audit-docs.sh <file-or-directory>
 ```
 
-Audit one file:
+Humanization workflow helper:
 
 ```bash
-bash scripts/audit-docs.sh README.md
+bash scripts/humanize-docs.sh <file-or-directory>
 ```
 
-Audit a documentation directory:
+## Workflow
+
+1. Run the mechanical audit first. Treat it as a triage pass, not as the final judge.
+2. Read `references/anti-ai-checklist-ja.md` before rewriting.
+3. Start with flagged lines, especially chatbot residue, templated openings or closings, vague sourcing, inflated significance claims, and mechanical bold labels.
+4. Manually review openings, endings, and dense bullet lists even when the audit reports nothing.
+5. Rewrite only when the text becomes more concrete, accountable, or easier to maintain.
+6. Re-run the audit until remaining matches are intentional examples, necessary terminology, or acceptable style choices.
+7. If you change commands, examples, paths, or process docs, validate them where possible.
+
+## Claude Code Notes
+
+- This standalone repository is Claude Code friendly: `SKILL.md` is at the repository root and `CLAUDE.md` contains invocation guidance.
+- In Claude Code, run `bash scripts/humanize-docs.sh <file-or-directory>` to start with the audit and workflow reminder.
+- Do not treat every audit finding as a required rewrite; keep intentional terminology and technically necessary uncertainty.
+
+## Editing Rules
+
+- Prefer direct statements over inflated significance.
+- Prefer simple predicates over roundabout copula-avoidance phrases.
+- Keep bullets plain unless the distinction is meaningful enough to deserve a true subsection.
+- Delete filler transitions such as repeated `さらに` / `加えて` when the sentence already flows.
+- Replace vague claims with concrete facts, file paths, commands, dates, or observed behavior.
+- Introduce a small amount of authorial judgment where it clarifies tradeoffs, but do not add fluff.
+
+## Reference
+
+- Read `references/anti-ai-checklist-ja.md` before rewriting.
+- The checklist is derived from the Zenn article below and the humanizer projects it references:
+  - <https://zenn.dev/m0370/articles/205c9340a418c3>
+  - <https://github.com/blader/humanizer>
+  - <https://github.com/matsuikentaro1/humanizer_academic>
+
+## Validate After Apply
 
 ```bash
-bash scripts/audit-docs.sh docs/
+bash scripts/audit-docs.sh <file-or-directory>
 ```
 
-Print the full humanization workflow for a target path:
-
-```bash
-bash scripts/humanize-docs.sh docs/
-```
-
-`humanize-docs.sh` runs the audit, points to the checklist, and prints the editing loop to follow in an agent or manual review session.
-
-## Install via GitHub CLI
-
-```bash
-gh skill install f4ah6o/docs-humanizer docs-humanizer
-```
-
-The skill is published under `skills/docs-humanizer/SKILL.md`, which matches the `skills/*/SKILL.md` discovery pattern.
-
-## Install for Codex
-
-Copy this repository into a Codex skills directory, for example:
-
-```bash
-mkdir -p ~/.codex/skills
-cp -R /path/to/docs-humanizer ~/.codex/skills/docs-humanizer
-```
-
-Then ask Codex to use the `docs-humanizer` skill when editing documents.
-
-## Install for Claude Code
-
-Claude Code can use this repository as a skill directory because the root contains `SKILL.md`.
-
-One local-user install pattern is:
-
-```bash
-mkdir -p ~/.claude/skills
-cp -R /path/to/docs-humanizer ~/.claude/skills/docs-humanizer
-```
-
-If your team keeps project-local Claude instructions, copy or reference the workflow from `CLAUDE.md` so Claude Code knows when to invoke the skill.
-
-## Repository layout
-
-```text
-.
-├── CLAUDE.md
-├── README.md
-├── SKILL.md
-├── skills/
-│   └── docs-humanizer/
-│       └── SKILL.md
-├── references/
-│   └── anti-ai-checklist-ja.md
-└── scripts/
-    ├── audit-docs.sh
-    ├── docs-workflow.sh
-    └── humanize-docs.sh
-```
-
-`docs-workflow.sh` remains as a compatibility wrapper. Prefer `humanize-docs.sh` for new usage.
-
-## Typical review loop
-
-1. Run `bash scripts/audit-docs.sh <file-or-directory>`.
-2. Read `references/anti-ai-checklist-ja.md`.
-3. Edit the flagged lines first.
-4. Read openings, closings, and dense bullet lists manually even when the audit is quiet.
-5. Re-run the audit until remaining findings are intentional examples, necessary terminology, or acceptable style choices.
-6. Validate any changed commands, paths, or examples when the document contains executable instructions.
+Expected: obvious mechanical findings are reduced, remaining findings are intentional, and the edited documents read as specific technical writing rather than generic AI prose.

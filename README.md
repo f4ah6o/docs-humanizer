@@ -1,117 +1,75 @@
-# docs-humanizer
+# Docs Humanizer
 
-`docs-humanizer` は、技術文書を人間らしく編集するための独立したエージェントスキルです。`f4ah6o/moonrepo/.agents/skills/docs-humanizer` から抽出されましたが、中核のワークフローは特定のリポジトリ構成、Git ワークツリー、プロジェクトマネージャに依存しなくなりました。
+## 使いどころ
 
-このスキルは日本語の技術文書を対象としています。監査スクリプトは、全角ダッシュ、チャットボット由来の残存表現、機械的な太字ラベル、誇張された重要性の主張、繰り返しの接続語、曖昧な出典表記、テンプレート化された冒頭・結びなど、AI 生成にありがちな記述を検出します。
+汎用的な LLM 出力ではなく、意図を持って人間が書いた技術文書のように読みたいときに使います。
 
-## 基本的な考え方
+主な対象:
 
-人間化（ヒューマナイゼーション）は編集作業であり、リポジトリ操作ではありません。
+- `README.md`、`README.mbt.md`
+- `AGENTS.md`、`CLAUDE.md`
+- `docs/**/*.md`
+- `issues/**/*.md`
+- 仕様、記事、リリースノート、設計メモなど、文章中心のファイル
+- `.md`、`.mdx`、`.txt`、`.rst`、`.adoc` ファイル全般
 
-スクリプトの出力はトリアージとして使い、より具体的で、責任が明確で、役に立つ文章にできる場合にのみ書き直します。意図的な例や必要な専門用語を、監査を黙らせるためだけに書き換えないでください。
+## 前提条件
 
-## スキャン対象
+- この `docs-humanizer` ディレクトリ、またはインストールされたスキルのコピーから実行する。
+- 任意のドキュメントファイルまたはディレクトリを渡す。対象は Git リポジトリやワークツリーである必要はない。
+- 利用可能なコマンド: `bash`、`find`、`grep`、`awk`、`wc`、`tr`。
 
-- 単一のドキュメントファイル
-- ドキュメントディレクトリ
-- 通常のプロジェクトディレクトリ（Git リポジトリかどうかを問わない）
+## 主要コマンド
 
-対応拡張子は `*.md`、`*.mdx`、`*.txt`、`*.rst`、`*.adoc` です。`.git/`、`node_modules/`、`dist/`、`coverage/`、`target/`、`_build/`、`vendor/` などの生成・依存ディレクトリは除外されます。
-
-## 必要なもの
-
-- `bash`
-- `find`
-- 標準的な POSIX 系ユーザランドの `grep`、`awk`、`wc`、`tr`
-
-`git`、`rg`、`jq` は不要です。
-
-## クイックスタート
-
-カレントディレクトリを監査する:
+機械的な監査:
 
 ```bash
-bash scripts/audit-docs.sh
+bash scripts/audit-docs.sh <ファイルまたはディレクトリ>
 ```
 
-ファイルを 1 つ監査する:
+人間化ワークフローの補助:
 
 ```bash
-bash scripts/audit-docs.sh README.en.md
+bash scripts/humanize-docs.sh <ファイルまたはディレクトリ>
 ```
 
-ドキュメントディレクトリを監査する:
+## ワークフロー
+
+1. まず機械的な監査を実行する。これはトリアージであり、最終判断ではない。
+2. 書き直す前に `references/anti-ai-checklist-ja.md` を読む。
+3. フラグが立った行から着手する。特にチャットボット由来の残存表現、テンプレート化された冒頭・結び、曖昧な出典表記、誇張された重要性の主張、機械的な太字ラベル。
+4. 監査が何も検出しなくても、冒頭・結び・密な箇条書きは手動で確認する。
+5. より具体的で、責任の所在が明確で、保守しやすくなる場合にのみ書き直す。
+6. 残った検出が意図的な例、必要な専門用語、許容できる文体の選択になるまで監査を再実行する。
+7. コマンド、例、パス、手順ドキュメントを変更した場合は、可能な範囲で検証する。
+
+## Claude Code での利用
+
+- このリポジトリは Claude Code に対応している。ルートに `SKILL.md` があり、`CLAUDE.md` に呼び出しガイダンスがある。
+- Claude Code では `bash scripts/humanize-docs.sh <ファイルまたはディレクトリ>` を実行して監査とワークフローリマインダから始める。
+- 監査の検出すべてを必須の書き直しとは扱わない。意図的な専門用語や技術的に必要な不確かさは残す。
+
+## 編集ルール
+
+- 誇張された重要性よりも率直な記述を優先する。
+- 迂遠なコピュラ回避表現よりも単純な述語を優先する。
+- 真のサブセクションに値するほどの区別でない限り、箇条書きは平易に保つ。
+- 文の流れが既に成立している場合、`さらに` や `加えて` のような繰り返される繋ぎ語を削除する。
+- 曖昧な主張を具体的な事実、ファイルパス、コマンド、日付、観測された挙動に置き換える。
+- トレードオフを明確にするために筆者の判断を少し加えてもよいが、飾りは追加しない。
+
+## 参考資料
+
+- 書き直す前に `references/anti-ai-checklist-ja.md` を読む。
+- チェックリストは以下の Zenn 記事と、そこで参照されている humanizer プロジェクトに基づく:
+  - <https://zenn.dev/m0370/articles/205c9340a418c3>
+  - <https://github.com/blader/humanizer>
+  - <https://github.com/matsuikentaro1/humanizer_academic>
+
+## 適用後の検証
 
 ```bash
-bash scripts/audit-docs.sh docs/
+bash scripts/audit-docs.sh <ファイルまたはディレクトリ>
 ```
 
-対象パスの完全な人間化ワークフローを表示する:
-
-```bash
-bash scripts/humanize-docs.sh docs/
-```
-
-`humanize-docs.sh` は監査を実行し、チェックリストへの参照を表示し、エージェントまたは手動レビューで従うべき編集ループを出力します。
-
-## GitHub CLI でのインストール
-
-```bash
-gh skill install f4ah6o/docs-humanizer docs-humanizer
-```
-
-スキルは `skills/docs-humanizer/SKILL.md` に配置されており、`skills/*/SKILL.md` という検出パターンに一致します。
-
-## Codex へのインストール
-
-このリポジトリを Codex のスキルディレクトリにコピーします:
-
-```bash
-mkdir -p ~/.codex/skills
-cp -R /path/to/docs-humanizer ~/.codex/skills/docs-humanizer
-```
-
-その後、文書を編集する際に `docs-humanizer` スキルを使うよう Codex に指示してください。
-
-## Claude Code へのインストール
-
-Claude Code はルートに `SKILL.md` があるため、このリポジトリをスキルディレクトリとして使用できます。
-
-ローカルユーザへのインストール例:
-
-```bash
-mkdir -p ~/.claude/skills
-cp -R /path/to/docs-humanizer ~/.claude/skills/docs-humanizer
-```
-
-チームでプロジェクトローカルの Claude 設定を管理している場合は、`CLAUDE.md` のワークフローをコピーまたは参照することで、Claude Code がスキルを呼び出すタイミングを認識します。
-
-## リポジトリ構成
-
-```text
-.
-├── CLAUDE.md
-├── README.md
-├── README.en.md
-├── SKILL.md
-├── skills/
-│   └── docs-humanizer/
-│       └── SKILL.md
-├── references/
-│   └── anti-ai-checklist-ja.md
-└── scripts/
-    ├── audit-docs.sh
-    ├── docs-workflow.sh
-    └── humanize-docs.sh
-```
-
-`docs-workflow.sh` は互換性ラッパーとして残されています。新規利用では `humanize-docs.sh` を推奨します。
-
-## 典型的なレビューサイクル
-
-1. `bash scripts/audit-docs.sh <ファイルまたはディレクトリ>` を実行する。
-2. `references/anti-ai-checklist-ja.md` を読む。
-3. まずフラグが立った行を編集する。
-4. 監査で引っかからなくても、冒頭・結び・密な箇条書きは手動で読み直す。
-5. 残った検出が意図的な例、必要な専門用語、許容できる文体の選択になるまで監査を再実行する。
-6. 実行可能な手順を含む文書では、変更したコマンド、パス、例を検証する。
+期待する結果: 明らかな機械的検出が減り、残った検出が意図的なものであり、編集後の文書が汎用的な AI の文章ではなく、具体的な技術文書として読めること。
