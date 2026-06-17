@@ -38,7 +38,7 @@ bash scripts/humanize-docs.sh <ファイルまたはディレクトリ>
 
 1. まず機械的な監査を実行する。
    これはトリアージであり、最終判断ではない。
-2. 書き直す前に `references/anti-ai-checklist-ja.md` を読む。
+2. 書き直す前に [`references/anti-ai-checklist-ja.md`](./references/anti-ai-checklist-ja.md) を読む。
 3. フラグが立った行から着手する。
    特にチャットボット由来の残存表現、テンプレート化された冒頭・結び、曖昧な出典表記、誇張された重要性の主張、機械的な太字ラベル。
 4. 監査が何も検出しなくても、冒頭・結び・密な箇条書きは手動で確認する。
@@ -46,14 +46,11 @@ bash scripts/humanize-docs.sh <ファイルまたはディレクトリ>
 6. 残った検出が意図的な例、必要な専門用語、許容できる文体の選択になるまで監査を再実行する。
 7. コマンド、例、パス、手順ドキュメントを変更した場合は、可能な範囲で検証する。
 
-## Claude Code での利用
+## 使い方の例
 
-このリポジトリは Claude Code に対応している。
-ルートに `SKILL.md` があり、`CLAUDE.md` に呼び出しガイダンスがある。
-
-Claude Code では `bash scripts/humanize-docs.sh <ファイルまたはディレクトリ>` を実行して監査とワークフローリマインダから始める。
-監査の検出すべてを必須の書き直しとは扱わない。
-意図的な専門用語や技術的に必要な不確かさは残す。
+```
+gh skill install f4ah6o/docs-humanizer docs-humanizer
+```
 
 ## 編集ルール
 
